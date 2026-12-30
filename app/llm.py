@@ -35,51 +35,19 @@ class LLM:
 
     async def parse(self, text: str) -> ParseResult:
         try:
-            payload = {
-                "model": self.s.llm_model,
-                "max_tokens": 4096,
-                "system": SYSTEM + "\nReturn ONLY valid JSON with no markdown fences.",
-                "messages": [{"role": "user", "content": text}],
-            }
             r = await self.http.post(
                 "https://api.anthropic.com/v1/messages",
-                headers={
-                    "x-api-key": self.s.anthropic_api_key,
-                    "anthropic-version": self.s.anthropic_version,
-                },
-                json=payload,
-            )
-            if r.status_code >= 400:print(f"ANTHROPIC_ERR {r.status_code}: {r.text}", flush=True)
-
-            if r.status_code >= 400:
-                raise LLMError(f"HTTP {r.status_code}: {r.text}")
+                headers={"x-api-key": self.s.anthropic_api_key,
+                         "anthropic-version": self.s.anthropic_version},
+                json={"model": self.s.llm_model, "max_tokens": 4096, "system": SYSTEM,
+                      "messages": [{"role": "user", "content": text}],
+                      "output_config": {"format": {"type": "json_schema", "schema": LLM_SCHEMA}}})
+                      
+            r.raise_for_status()
             body = r.json()
-            if body.get("stop_reason") not in ("end_turn", "max_tokens"):
+            if body.get("stop_reason") != "end_turn":
                 raise LLMError(f"stop_reason={body.get('stop_reason')}")
-            out = "".join(
-                b["text"] for b in body.get("content", []) if b.get("type") == "text"
-            ).strip()
-            if out.startswith("```"):
-                out = out.strip("`").removeprefix("json").strip()
+            out = "".join(b["text"] for b in body["content"] if b["type"] == "text")
             return ParseResult.model_validate(json.loads(out))
         except (httpx.HTTPError, ValueError, KeyError) as e:
             raise LLMError(str(e)) from e
-
-    # async def parse(self, text: str) -> ParseResult:
-    #     try:
-    #         r = await self.http.post(
-    #             "https://api.anthropic.com/v1/messages",
-    #             headers={"x-api-key": self.s.anthropic_api_key,
-    #                      "anthropic-version": self.s.anthropic_version},
-    #             json={"model": self.s.llm_model, "max_tokens": 4096, "system": SYSTEM,
-    #                   "messages": [{"role": "user", "content": text}],
-    #                   "output_config": {"format": {"type": "json_schema", "schema": LLM_SCHEMA}}})
-                      
-    #         r.raise_for_status()
-    #         body = r.json()
-    #         if body.get("stop_reason") != "end_turn":
-    #             raise LLMError(f"stop_reason={body.get('stop_reason')}")
-    #         out = "".join(b["text"] for b in body["content"] if b["type"] == "text")
-    #         return ParseResult.model_validate(json.loads(out))
-    #     except (httpx.HTTPError, ValueError, KeyError) as e:
-    #         raise LLMError(str(e)) from e
