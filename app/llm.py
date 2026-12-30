@@ -42,6 +42,8 @@ class LLM:
                 json={"model": self.s.llm_model, "max_tokens": 4096, "system": SYSTEM,
                       "messages": [{"role": "user", "content": text}],
                       "output_config": {"format": {"type": "json_schema", "schema": LLM_SCHEMA}}})
+            if r.status_code >= 400:raise LLMError(f"HTTP {r.status_code}: {r.text}")
+          
             r.raise_for_status()
             body = r.json()
             if body.get("stop_reason") != "end_turn":
