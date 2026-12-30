@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "Category": {
+      "enum": [
+        "fuel",
+        "toll_gate",
+        "checkpoint_fee",
+        "vehicle_maint",
+        "stock_purchase",
+        "revenue",
+        "other"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "ParsedEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "amount_mmk": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000000000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Mmk"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "unit_price_mmk": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000000000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Price Mmk"
+        },
+        "note": {
+          "maxLength": 200,
+          "title": "Note",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "category",
+        "note",
+        "confidence"
+      ],
+      "title": "ParsedEntry",
+      "type": "object"
+    },
+    "Query": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "enum": [
+            "summary",
+            "total_expense",
+            "total_revenue",
+            "net_profit",
+            "list_entries"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "categories": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Category"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "scope": {
+          "default": "active_trip",
+          "enum": [
+            "active_trip",
+            "named_trip",
+            "all_trips"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "trip_name": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trip Name"
+        },
+        "period": {
+          "default": "all",
+          "enum": [
+            "all",
+            "today",
+            "yesterday"
+          ],
+          "title": "Period",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "title": "Query",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "intent": {
+      "enum": [
+        "log",
+        "question",
+        "other"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/ParsedEntry"
+      },
+      "maxItems": 30,
+      "title": "Entries",
+      "type": "array"
+    },
+    "query": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Query"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "intent"
+  ],
+  "title": "ParseResult",
+  "type": "object"
+}

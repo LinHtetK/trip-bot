@@ -1,0 +1,155 @@
+{
+  "type": "object",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "log",
+        "question",
+        "other"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "fuel",
+              "toll_gate",
+              "checkpoint_fee",
+              "vehicle_maint",
+              "stock_purchase",
+              "revenue",
+              "other"
+            ]
+          },
+          "amount_mmk": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit_price_mmk": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "category",
+          "amount_mmk",
+          "quantity",
+          "unit_price_mmk",
+          "note",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "query": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "metric": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "total_expense",
+                "total_revenue",
+                "net_profit",
+                "list_entries"
+              ]
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "fuel",
+                  "toll_gate",
+                  "checkpoint_fee",
+                  "vehicle_maint",
+                  "stock_purchase",
+                  "revenue",
+                  "other"
+                ]
+              }
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "active_trip",
+                "named_trip",
+                "all_trips"
+              ]
+            },
+            "trip_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "all",
+                "today",
+                "yesterday"
+              ]
+            }
+          },
+          "required": [
+            "metric",
+            "categories",
+            "scope",
+            "trip_name",
+            "period"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "intent",
+    "entries",
+    "query"
+  ],
+  "additionalProperties": false
+}
