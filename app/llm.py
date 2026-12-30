@@ -49,6 +49,8 @@ class LLM:
                 },
                 json=payload,
             )
+            if r.status_code >= 400:print(f"ANTHROPIC_ERR {r.status_code}: {r.text}", flush=True)
+
             if r.status_code >= 400:
                 raise LLMError(f"HTTP {r.status_code}: {r.text}")
             body = r.json()
